@@ -1,0 +1,23 @@
+name: Heritage parser and source-conflict smoke
+on:
+  pull_request:
+    paths:
+      - "src/heritage_miner/**"
+      - "tests/**"
+      - ".github/workflows/heritage-source-smoke.yml"
+  push:
+    paths:
+      - "src/heritage_miner/**"
+      - "tests/**"
+      - ".github/workflows/heritage-source-smoke.yml"
+
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test GEDCOM ancestry and provenance boundaries
+        run: python3 -m unittest discover -s tests -p 'test*.py' -v
