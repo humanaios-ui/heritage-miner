@@ -14,6 +14,8 @@
   let previewUrl = null;
   const allowed = new Set(['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/wav','audio/webm','application/pdf']);
   const MAX = 12 * 1024 * 1024;
+  const warrant = self.HeritageContributionWarrant;
+  if (!warrant) throw new Error('Contribution safety checks failed to load');
 
   function showStatus(message, error = false) {
     $('formMessage').textContent = message;
@@ -94,7 +96,11 @@
         const img=document.createElement('img');img.alt=draft.title;img.src=URL.createObjectURL(draft.file);img.addEventListener('load',()=>URL.revokeObjectURL(img.src),{once:true});box.append(img);
       }else box.textContent=draft.type==='audio'?'♫':draft.type==='document'?'▤':'✳';
       const info=make('div',undefined,'memoryInfo');
-      info.append(make('span',draft.audience==='family-review'?'PROPOSED FOR FAMILY REVIEW · NOT SUBMITTED':'PRIVATE DRAFT','memoryMeta'));
+      info.append(make('span',draft.audience==='global-proposal'?'PUBLIC PROPOSAL · NOT SUBMITTED':draft.audience==='family-review'?'PROPOSED FOR FAMILY REVIEW · NOT SUBMITTED':'PRIVATE DRAFT','memoryMeta'));
+      const review = warrant.assess({audience:draft.audience,claimKind:draft.claimKind,livingPersonConsent:draft.livingPersonConsent,sourceUrl:draft.sourceUrl,rightsConfirmed:draft.rightsConfirmed});
+      info.append(make('p',draft.claimKind==='historical-claim'?'Historical fact: UNVERIFIED':'Personal account: HUMAN-ATTESTED'));
+      if(review.gaps.length) info.append(make('p','Review needs: '+review.gaps.join(', ').toLowerCase().replaceAll('_',' ')));
+      if(review.source_url){const source=make('a','View linked source ↗');source.href=review.source_url;source.target='_blank';source.rel='noopener noreferrer';info.append(source);} 
       info.append(make('h3',draft.title));
       const summary=[draft.date,draft.place].filter(Boolean).join(' · ');
       if(summary)info.append(make('p',summary));
@@ -131,7 +137,10 @@
       if(file.size>17*1024*1024)throw Error('Contribution package is too large');
       const raw=JSON.parse(await file.text());
       if(raw.format!=='anderson-family-contribution-v1'||!raw.draft||typeof raw.draft.title!=='string'||typeof raw.draft.by!=='string')throw Error('Not a supported contribution file');
-      const d=raw.draft;const safe={id:newId(),title:cleanPlain(d.title,110),type:cleanPlain(d.type,20),date:cleanPlain(d.date,70),place:cleanPlain(d.place,160),people:cleanPlain(d.people,160),story:cleanPlain(d.story),by:cleanPlain(d.by,100),audience:d.audience==='family-review'?'family-review':'private',savedAt:new Date().toISOString(),file:dataUrlToFile(raw.file)};
+      const d=raw.draft;const audience=['private','family-review','global-proposal'].includes(d.audience)?d.audience:'private';
+      // Imported verification, approval, and publication claims are never trusted.
+      const importedReview=warrant.assess({audience,claimKind:d.claimKind,livingPersonConsent:'unknown',sourceUrl:d.sourceUrl,rightsConfirmed:false});
+      const safe={id:newId(),title:cleanPlain(d.title,110),type:cleanPlain(d.type,20),date:cleanPlain(d.date,70),place:cleanPlain(d.place,160),people:cleanPlain(d.people,160),story:cleanPlain(d.story),by:cleanPlain(d.by,100),audience,claimKind:importedReview.claim_kind,sourceUrl:importedReview.source_url, livingPersonConsent:'unknown',rightsConfirmed:false,savedAt:new Date().toISOString(),file:dataUrlToFile(raw.file)};
       if(!safe.title||!safe.by)throw Error('Missing required fields');
       await addDraft(safe);await renderAlbum();$('album').scrollIntoView({behavior:'smooth'});showStatus('Contribution imported on this device. It has not been submitted.');
     }catch(err){showStatus('Could not import: '+err.message,true);}finally{e.target.value='';}
@@ -154,12 +163,12 @@
     try{
       const title=cleanPlain($('memoryTitle').value,110),by=cleanPlain($('memoryBy').value,100),file=$('memoryFile').files[0]||null;
       if(!title||!by)throw Error('Please provide a title and your name.');
-      if(!$('memoryConfirm').checked)throw Error('Please confirm you have permission to share this contribution with a family editor.');
       validateFile(file);
-      const d={id:newId(),title,by,type:$('memoryType').value,date:cleanPlain($('memoryDate').value,70),story:cleanPlain($('memoryStory').value),people:cleanPlain($('memoryPeople').value,160),place:cleanPlain($('memoryPlace').value,160),audience:$('memoryAudience').value,file,savedAt:new Date().toISOString()};
+      const checks=warrant.assess({audience:$('memoryAudience').value,claimKind:$('memoryClaimKind').value,sourceUrl:$('memorySourceUrl').value,livingPersonConsent:$('memoryLivingConsent').value,rightsConfirmed:$('memoryConfirm').checked});
+      const d={id:newId(),title,by,type:$('memoryType').value,date:cleanPlain($('memoryDate').value,70),story:cleanPlain($('memoryStory').value),people:cleanPlain($('memoryPeople').value,160),place:cleanPlain($('memoryPlace').value,160),audience:checks.audience,claimKind:checks.claim_kind,sourceUrl:checks.source_url,livingPersonConsent:$('memoryLivingConsent').value,rightsConfirmed:$('memoryConfirm').checked,file,savedAt:new Date().toISOString()};
       await addDraft(d);await renderAlbum();
       $('contributionForm').reset();$('filePreview').hidden=true;$('filePreview').replaceChildren();$('uploadLabel').textContent='Choose a photo, audio clip, or document';
-      showStatus(db?'Draft saved on this device. Open Family album to export or delete it.':'Draft saved for this browser session only. Export it from Family album before leaving.');
+      showStatus((db?'Draft saved on this device. ':'Session-only draft; export before leaving. ')+(checks.gaps.length?'Review gaps remain: '+checks.gaps.join(', ').toLowerCase().replaceAll('_',' ')+'. ':'')+'No upload or publication occurred.');
       $('album').scrollIntoView({behavior:'smooth'});
     }catch(err){showStatus(err.message,true);}
   });
