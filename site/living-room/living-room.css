@@ -32,3 +32,12 @@
 .many-witnesses{margin-top:7px;border-top:1px solid #e3dacb}.many-witnesses summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:#285241;font-size:.78rem;font-weight:750;padding:16px 0;list-style:none}.many-witnesses summary::-webkit-details-marker{display:none}.many-witnesses summary span{font-size:20px;transition:transform .2s}.many-witnesses[open] summary span{transform:rotate(45deg)}.witness-content{background:#f7f1e6;padding:16px;margin:0 -10px 0;font-size:.78rem;line-height:1.7;color:#43574d;overflow-wrap:anywhere}.witness-content h4{font-size:.75rem;margin:15px 0 3px;text-transform:uppercase;letter-spacing:.08em}.witness-content p{margin:0 0 8px}.witness-content ul{margin:4px 0 14px;padding-left:20px}.witness-content li{padding:3px 0}.witness-content a{color:#265b45;font-size:.78rem;font-weight:650}.witness-content .artwork-limit{font-style:italic;font-size:.72rem;color:#66756c;border-top:1px solid #d3cbbd;padding-top:12px;margin-top:15px}.scope-notice{margin-top:28px}
 @media(max-width:760px){.record-grid{gap:16px}.history-card-image{height:235px}.history-controls{gap:7px}.history-controls button{font-size:.73rem;padding:9px 13px}.story{padding:70px 5%}.history-card-copy{padding:21px}}
 @media(prefers-reduced-motion:reduce){.many-witnesses summary span{transition:none}}
+
+/* E3 additive Native treaty collection. Never imply imagery is a source. */
+.treaty-intro{max-width:1300px;margin:70px auto 26px;border-top:1px solid #d5c7b4;padding:42px 5px 0}
+.treaty-intro h3{font:normal clamp(2.0rem,4.3vw,3.7rem)/1.15 Georgia,serif;letter-spacing:-.035em;margin:12px 0 18px;max-width:900px}
+.treaty-intro h3 em{color:#975c42;font-weight:400}
+.treaty-intro p{font-size:.91rem;line-height:1.85;color:#53685c;max-width:880px}
+.native-shortcut{max-width:1300px;margin:0 auto 23px;font-size:.85rem}
+.native-shortcut a{color:#315b46;font-weight:700;text-decoration-thickness:1px;text-underline-offset:4px}
+#native-treaties{scroll-margin-top:115px}

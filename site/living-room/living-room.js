@@ -2,7 +2,7 @@
 (()=>{
   'use strict';
   const replies={
-    national:'Start with twelve historical records below. Each has a link to its source. Each has an illustrative background, documentary sources, and limits; this is a selected set, not a complete timeline. Native history is part of the story from before the United States began.',
+    national:'Start with twenty-four historical records below, including twelve additional Native nation treaties. Each has a link to its source. Each has an illustrative background, documentary sources, and limits; this is a selected set, not a complete timeline. Native history is part of the story from before the United States began.',
     sources:'A document can prove what its author or institution recorded. It cannot, alone, prove every interpretation. This room links to the original source, names its limits, and keeps disagreements visible.',
     family:'The Family Room leads to the existing Anderson Story reader and local memory drafts. The 1992 manuscript remains unchanged. No shared accounts or family publishing are active in this preview.',
     privacy:'Reading here requires no account. These source links open official sites only when you select them. Family login, private research and public submissions are planned, not enabled.',
