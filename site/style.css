@@ -58,3 +58,11 @@
   .hero h1{font-size:clamp(47px,11vw,62px)}
   .heroFoot{margin-top:25px}
 }
+
+/* Optional provenance details; unobtrusive in the family reading flow. */
+.evidenceDetails{border:1px solid #d5cabb;background:#f5f0e6;padding:17px 19px;margin:18px 0;border-radius:3px;color:#243a32}
+.evidenceDetails summary{cursor:pointer;font-size:13px;font-weight:700;color:#496054;list-style-position:inside}
+.evidenceDetails p{font-size:12px;line-height:1.7;color:#68746a;margin:16px 0}
+.evidenceDetails label{display:block;margin-top:14px}
+.evidenceDetails input,.evidenceDetails select{max-width:100%;width:100%}
+.warrantNotice{font-size:12px;line-height:1.6;color:#65786e;margin:14px 0 8px}
