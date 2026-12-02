@@ -20,8 +20,9 @@ class LivingRoomTests(unittest.TestCase):
         self.assertIn('../index.html',tags.links)
     def test_three_official_source_urls(self):
         tags=Tags();tags.feed((HERE/'index.html').read_text())
-        self.assertEqual(len([x for x in tags.links if x.startswith('https://')]),3)
-        self.assertTrue(all(x.startswith('https://www.archives.gov/') for x in tags.links if x.startswith('https://')))
+        self.assertEqual(len([x for x in tags.links if x.startswith('https://www.archives.gov/')]),3)
+        self.assertIn('https://www.familysearch.org/',tags.links)
+        self.assertIn('https://www.wikitree.com/',tags.links)
     def test_no_network_or_silent_tracking(self):
         js=(HERE/'living-room.js').read_text()
         for bad in ('fetch(', 'sendBeacon', 'XMLHttpRequest', 'WebSocket(', 'localStorage', 'indexedDB'):
@@ -34,6 +35,10 @@ class LivingRoomTests(unittest.TestCase):
         html=(HERE/'index.html').read_text()
         self.assertIn('Family login · planned',html)
         self.assertIn('not enabled',html)
+    def test_memory_path_never_demands_an_account(self):
+        tags=Tags();tags.feed((HERE/'index.html').read_text())
+        self.assertIn('../index.html#contribute',tags.links)
+        self.assertIn('Memories belong here', (HERE/'index.html').read_text())
 if __name__=='__main__':unittest.main()
 
 class SourceFixtureTests(unittest.TestCase):

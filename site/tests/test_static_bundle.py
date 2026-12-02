@@ -28,9 +28,25 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn(fragment,s)
         self.assertIn('indexedDB',s)
         self.assertIn('authority', (SITE/'README.md').read_text().lower() if (SITE/'README.md').exists() else 'authority')
+    def test_warrant_loaded_before_album(self):
+        html=(SITE/'index.html').read_text()
+        self.assertLess(html.index('src="contribution-warrant.js"'),html.index('src="app.js"'))
+    def test_private_memories_not_forced_to_claim_sharing_rights(self):
+        html=(SITE/'index.html').read_text()
+        self.assertIn('<input id="memoryConfirm" type="checkbox">', html)
+        self.assertNotIn('<input id="memoryConfirm" type="checkbox" required>',html)
+    def test_import_strips_untrusted_share_claims(self):
+        code=(SITE/'app.js').read_text()
+        self.assertIn("livingPersonConsent:'unknown',rightsConfirmed:false",code)
+        self.assertNotIn('publication_authorized:',code)
+    def test_only_local_draft_export_no_publish_transport(self):
+        code=(SITE/'app.js').read_text()
+        self.assertIn("family-contribution-v1",code)
+        for keyword in ('fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket(', 'publishContribution('):
+            self.assertNotIn(keyword,code)
     def test_no_real_contributions_bundled(self):
         files=[p for p in SITE.rglob('*') if p.is_file() and '__pycache__' not in p.parts]
-        self.assertTrue(all(p.suffix in {'.html','.css','.js','.md','.py'} or p.relative_to(SITE).as_posix() in {'assets/heritage-parchment.webp','living-room/data/public-history-fixture.json'} for p in files))
+        self.assertTrue(all(p.suffix in {'.html','.css','.js','.md','.py','.cjs'} or p.relative_to(SITE).as_posix() in {'assets/heritage-parchment.webp','living-room/data/public-history-fixture.json'} for p in files))
         self.assertLess((SITE/'assets/heritage-parchment.webp').stat().st_size, 140000)
         self.assertLess(sum(p.stat().st_size for p in files),300000)
 

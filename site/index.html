@@ -7,6 +7,7 @@
   <meta name="description" content="The Anderson Story — a family-first living edition of the original 1992 family history.">
   <title>The Anderson Story · A Living Family Edition</title>
   <link rel="stylesheet" href="style.css">
+  <script src="contribution-warrant.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -71,8 +72,14 @@
         <label for="memoryFile">Add a file <span class="optional">optional</span></label><div class="uploadBox"><input id="memoryFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,audio/mpeg,audio/mp4,audio/wav,audio/webm,application/pdf,.jpg,.jpeg,.png,.webp,.gif,.mp3,.m4a,.wav,.webm,.pdf"><div class="uploadHint"><strong id="uploadLabel">Choose a photo, audio clip, or document</strong><small>JPG, PNG, WEBP, GIF, MP3, M4A, WAV, WEBM, or PDF · up to 12 MB</small></div></div><div id="filePreview" class="filePreview" hidden></div>
         <div class="formRow"><div><label for="memoryPeople">People in this memory</label><input id="memoryPeople" maxlength="160" placeholder="Names (optional)"></div><div><label for="memoryPlace">Where?</label><input id="memoryPlace" maxlength="160" placeholder="Place (optional)"></div></div>
         <label for="memoryBy">Contributed by <span class="required">*</span></label><input id="memoryBy" maxlength="100" placeholder="Your name" required>
-        <label for="memoryAudience">Who should eventually see it?</label><select id="memoryAudience"><option value="private">Private — keep as my draft</option><option value="family-review">Family edition — propose for review</option></select>
-        <div class="checkRow"><input id="memoryConfirm" type="checkbox" required><label for="memoryConfirm">I have permission to share this material with a family editor. Saving a draft does not publish it.</label></div>
+        <label for="memoryAudience">Who should eventually see it?</label><select id="memoryAudience"><option value="private">Private — keep as my draft</option><option value="family-review">Family edition — propose for review</option><option value="global-proposal">Public history — proposal for review (not published)</option></select>
+        <details class="evidenceDetails"><summary>Optional — add historical sources or context</summary>
+          <p>Family memories are welcome without proof. A photograph may document a moment but cannot, alone, prove someone’s birth date, parentage or attendance at an event.</p>
+          <label for="memoryClaimKind">What is this contribution?</label><select id="memoryClaimKind"><option value="personal-memory">My memory or personal account</option><option value="historical-claim">A historical fact I want reviewed</option></select>
+          <label for="memorySourceUrl">External record link <span class="optional">optional</span></label><input id="memorySourceUrl" type="url" maxlength="2000" placeholder="https://… — link only; not verified automatically">
+          <label for="memoryLivingConsent">If this mentions a living person, can it be shared?</label><select id="memoryLivingConsent"><option value="unknown">Not checked yet — keep private or request review</option><option value="confirmed">Sharing permission confirmed</option><option value="not-applicable">No living person involved</option></select>
+        </details>
+        <p class="warrantNotice">LDER preserves your story as your account. A proposed public claim is <strong>not a verified historical fact</strong>. No draft is submitted or published from this preview.</p><div class="checkRow"><input id="memoryConfirm" type="checkbox"><label for="memoryConfirm">I have rights or permission to share this material with others. This is optional for a private draft; sharing will require separate review.</label></div>
         <div class="formActions"><button type="submit" class="button primary">Save my draft <span aria-hidden="true">→</span></button><button type="button" class="button quiet" id="resetForm">Clear form</button></div><div id="formMessage" role="status" aria-live="polite"></div>
       </form><div class="importRow"><p>Already have a contribution file?</p><label for="importContribution">Import a saved contribution ↗</label><input id="importContribution" type="file" accept="application/json,.json" hidden></div></div>
     </section>

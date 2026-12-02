@@ -1,0 +1,29 @@
+name: LDER contribution warrants - deterministic checks
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - '.github/workflows/contribution-warrant-smoke.yml'
+  push:
+    paths:
+      - 'site/**'
+      - '.github/workflows/contribution-warrant-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Javascript syntax
+        run: |
+          node --check site/app.js
+          node --check site/living-room/living-room.js
+          node --check site/contribution-warrant.js
+      - name: Synthetic warrant cases
+        run: node --test site/tests/test_contribution_warrant.cjs
+      - name: Family draft and living room contract
+        run: |
+          python3 -m unittest discover -s site/tests -p 'test*.py' -v
+          python3 -m unittest discover -s site/living-room -p 'test*.py' -v
