@@ -1,0 +1,24 @@
+name: LDER Living Room — read-only smoke tests
+on:
+  pull_request:
+    paths:
+      - "site/living-room/**"
+      - ".github/workflows/living-room-smoke.yml"
+  push:
+    paths:
+      - "site/living-room/**"
+      - ".github/workflows/living-room-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript syntax
+        run: node --check site/living-room/living-room.js
+      - name: Verify local source boundaries
+        run: python3 -m unittest discover -s site/living-room -p 'test*.py' -v

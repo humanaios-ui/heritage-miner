@@ -1,0 +1,21 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {assess, sourceLink, imageClaimTest} = require('../contribution-warrant.js');
+const base = {audience:'private',claimKind:'personal-memory',livingPersonConsent:'unknown',rightsConfirmed:true};
+test('an ordinary family memory needs no documentary proof',()=>{
+  const x=assess(base);assert.equal(x.contribution_status,'LOCAL_DRAFT');assert.equal(x.testimony_status,'HUMAN_ATTESTED');assert.equal(x.gaps.length,0);
+});
+test('ordinary testimony is not historical authority',()=>{const x=assess(base);assert.equal(x.historical_fact_verified,false);assert.equal(x.publication_authorized,false);assert.equal(x.authority_effect,'NONE');});
+test('private local research survives unresolved living-person permission',()=>assert.equal(assess(base).contribution_status,'LOCAL_DRAFT'));
+test('family review without living-person consent needs a check',()=>assert.deepEqual(assess({...base,audience:'family-review'}).gaps,['LIVING_PERSON_CONSENT_UNRESOLVED']));
+test('family review with consent can enter human review, but not publish',()=>{const r=assess({...base,audience:'family-review',livingPersonConsent:'confirmed'});assert.equal(r.contribution_status,'READY_FOR_HUMAN_REVIEW');assert.equal(r.publication_authorized,false);});
+test('missing media rights blocks review readiness',()=>assert.ok(assess({...base,audience:'family-review',livingPersonConsent:'confirmed',rightsConfirmed:false}).gaps.includes('PERMISSION_REQUIRED')));
+test('source URL is not proof of a fact',()=>{const r=assess({...base,audience:'global-proposal',claimKind:'historical-claim',livingPersonConsent:'not-applicable',sourceUrl:'https://archives.example.org/test'});assert.equal(r.contribution_status,'READY_FOR_HUMAN_REVIEW');assert.equal(r.testimony_status,'UNVERIFIED');assert.equal(r.historical_fact_verified,false);});
+test('global historical claim without a source requires a link',()=>assert.ok(assess({...base,audience:'global-proposal',claimKind:'historical-claim',livingPersonConsent:'confirmed'}).gaps.includes('EVIDENCE_LINK_MISSING')));
+test('global personal memory does not demand historical documents',()=>assert.ok(!assess({...base,audience:'global-proposal',livingPersonConsent:'confirmed'}).gaps.includes('EVIDENCE_LINK_MISSING')));
+test('javascript source link fails closed',()=>{const r=assess({...base,audience:'global-proposal',claimKind:'historical-claim',livingPersonConsent:'confirmed',sourceUrl:'javascript:alert(1)'});assert.equal(r.source_url,'');assert.ok(r.gaps.includes('UNSAFE_OR_INVALID_SOURCE_LINK'));assert.ok(r.gaps.includes('EVIDENCE_LINK_MISSING'));});
+test('credentials in source URL are disallowed',()=>assert.equal(sourceLink('https://user:pass@example.org/hidden'),''));
+test('photo supports possible depiction, not date/parentage/attendance',()=>{assert.equal(imageClaimTest('person-depicted').state,'POTENTIAL_VISUAL_EVIDENCE');for(const c of ['birth-date','parentage','birth-attendance','official-event-result'])assert.equal(imageClaimTest(c).state,'UNVERIFIED_BY_PHOTO_ALONE');});
+test('malicious authority fields are ignored',()=>{const r=assess({...base,publication_authorized:true,historical_fact_verified:true,selected_historical_fact:'1900'});assert.equal(r.publication_authorized,false);assert.equal(r.historical_fact_verified,false);assert.equal(r.selected_historical_fact,null);});
+test('unexpected scope fails back to private',()=>assert.equal(assess({...base,audience:'public-and-approved'}).audience,'private'));
+test('null input throws, not a confident classification',()=>assert.throws(()=>assess(null),TypeError));
