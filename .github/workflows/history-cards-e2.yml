@@ -1,0 +1,22 @@
+name: LDER E2 historical witness cards
+on:
+  pull_request:
+    paths:
+      - "site/living-room/**"
+      - ".github/workflows/history-cards-e2.yml"
+  push:
+    paths:
+      - "site/living-room/**"
+      - ".github/workflows/history-cards-e2.yml"
+permissions:
+  contents: read
+jobs:
+  witness-cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static history graph and picture provenance tests
+        run: python3 -m unittest discover -s site/living-room -p 'test*.py' -v
+      - name: JavaScript syntax
+        run: node --check site/living-room/living-room.js

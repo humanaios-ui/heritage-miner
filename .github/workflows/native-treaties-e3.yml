@@ -1,0 +1,30 @@
+name: LDER E3 Native treaty witness cards
+on:
+  pull_request:
+    paths:
+      - 'site/living-room/**'
+      - 'site/tests/test_static_bundle.py'
+      - '.github/workflows/native-treaties-e3.yml'
+  push:
+    paths:
+      - 'site/living-room/**'
+      - 'site/tests/test_static_bundle.py'
+      - '.github/workflows/native-treaties-e3.yml'
+permissions:
+  contents: read
+jobs:
+  frozen-source-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify both source-backed renderers
+        run: |
+          python3 site/living-room/tools/render_cards.py --check
+          python3 site/living-room/tools/render_treaties.py --check
+      - name: Verify public-history and family isolation
+        run: |
+          python3 -m unittest discover -s site/living-room -p 'test*.py' -v
+          python3 -m unittest discover -s site/tests -p 'test_static_bundle.py' -v
+      - name: Verify local navigation syntax
+        run: node --check site/living-room/living-room.js
