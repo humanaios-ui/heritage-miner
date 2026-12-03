@@ -50,10 +50,13 @@ class SiteTests(unittest.TestCase):
         data=json.loads((SITE/'living-room/data/history-cards-e2.json').read_text())
         allowed={'assets/heritage-parchment.webp','living-room/data/public-history-fixture.json','living-room/data/history-cards-e2.json'}
         allowed.update('living-room/'+card['artwork']['path'] for card in data['events'])
+        treaty=json.loads((SITE/'living-room/data/treaty-cards-e3.json').read_text())
+        allowed.add('living-room/data/treaty-cards-e3.json')
+        allowed.update('living-room/'+card['artwork']['path'] for card in treaty['events'])
         for p in files:
             rel=p.relative_to(SITE).as_posix()
             self.assertTrue(p.suffix in {'.html','.css','.js','.md','.py','.cjs'} or rel in allowed, rel)
         self.assertLess((SITE/'assets/heritage-parchment.webp').stat().st_size, 140000)
-        self.assertLess(sum(p.stat().st_size for p in files),1200000)
+        self.assertLess(sum(p.stat().st_size for p in files),2100000)
 
 if __name__=='__main__':unittest.main()

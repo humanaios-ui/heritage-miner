@@ -43,3 +43,15 @@ Run `python3 -m unittest discover -s site/living-room -p 'test*.py' -v` and `nod
 ### Reproducing the published cards
 
 Run `python3 site/living-room/tools/render_cards.py` from any working directory after reviewing changes to the E2 JSON fixture. Use `--check` in CI to detect stale HTML: narrative copy, link destination, parties, and evidence limits must not silently diverge. The image assets are retained and labeled modern illustrations; this generator does not synthesize artwork or claim they are scanned originals.
+
+## E3: American Indian treaty collection — additive preview
+
+Twelve more documentary cards appear **after** the original E2 set. They use the `data/treaty-cards-e3.json` source record, separate from the E2 and original E0 fixtures. Each card links to an archival treaty or Smithsonian research entry and an additional interpretive perspective. U.S. treaties and Native nations' independent histories are not interchangeable; government catalog sources do not prove unanimous consent or later compliance.
+
+Each card has an **artistic, generated background** cropped from a symbolic illustration sheet. These are not period photographs, accurate cultural reconstructions, or images of the actual treaties; any tribal objects in art are thematic and not identified as historical artifacts. They **must never be cited as documentary evidence**.
+
+Crucial counterexample: the **1851 Horse Creek / Fort Laramie Treaty was signed but never ratified**, per the U.S. National Park Service. It is not silently promoted as ratified.
+
+No event card establishes personal descent, tribal citizenship, land ownership or eligibility. Family links, when built, must be separate voluntary, source-supported relationships.
+
+Run `python3 tools/render_treaties.py --check` and `python3 -m unittest discover -s . -p 'test*.py' -v` from this directory. Both the existing family reader and all original art remain intact. No live account, invitations, automatic research indexing or global publication is enabled.

@@ -24,7 +24,7 @@ class HistoryE2Tests(unittest.TestCase):
     def setUpClass(cls):
         cls.data=json.loads((BASE/'data/history-cards-e2.json').read_text())
         cls.html=(BASE/'index.html').read_text()
-        cls.tags=HTMLAudit();cls.tags.feed(cls.html)
+        cls.tags=HTMLAudit();cls.tags.feed(cls.html.split('<!-- HISTORY_CARDS_START -->',1)[1].split('<!-- HISTORY_CARDS_END -->',1)[0]);cls.all_tags=HTMLAudit();cls.all_tags.feed(cls.html)
     def test_bounded_twelve_with_source_identity(self):
         d=self.data
         self.assertEqual(d['schema_version'],'0.2.0')
@@ -58,7 +58,7 @@ class HistoryE2Tests(unittest.TestCase):
             observed.append(hashlib.sha256(image.read_bytes()).hexdigest())
             self.assertTrue(any(a.get('src')==art['path'] and a.get('alt')==art['alt'] for a in self.tags.pictures))
         self.assertEqual(len(set(observed)),12)
-        self.assertEqual(self.html.count('ILLUSTRATION · NOT ARCHIVAL MEDIA'),12)
+        self.assertEqual(self.html.split('<!-- HISTORY_CARDS_START -->')[1].split('<!-- HISTORY_CARDS_END -->')[0].count('ILLUSTRATION · NOT ARCHIVAL MEDIA'),12)
         self.assertFalse(any(x['src'].startswith(('http:','https:','//')) for x in self.tags.pictures))
     def test_instruments_not_conflated(self):
         nodes={n['id']:n for n in self.data['events']}
@@ -81,7 +81,7 @@ class HistoryE2Tests(unittest.TestCase):
         self.assertTrue(any('cherokee.org' in url for n in native for _,url in n['second']))
     def test_read_only_collapsible_sources_filter_no_silent_tracking(self):
         self.assertEqual(self.tags.details,12)
-        self.assertEqual(set(self.tags.filters),{'all','founding','native','treaties','legislation','conflict'})
+        self.assertEqual(set(self.all_tags.filters),{'all','founding','native','treaties','legislation','conflict'})
         js=(BASE/'living-room.js').read_text()
         for token in ('fetch(', 'XMLHttpRequest','sendBeacon','localStorage','indexedDB','WebSocket(','navigator.geolocation'):
             self.assertNotIn(token,js)
@@ -92,7 +92,7 @@ class HistoryE2Tests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
     def test_family_reader_unmodified(self):
         self.assertIn('href="../index.html"',self.html)
-        self.assertIn('../index.html#contribute',self.tags.outbound)
+        self.assertIn('../index.html#contribute',self.all_tags.outbound)
         self.assertIn('Family login · planned',self.html)
 
 if __name__=='__main__':unittest.main()
